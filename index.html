@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Trang tỏ tình — Phiên bản lãng mạn</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap');
+    :root {
+      --bg1: #1a1c2c;
+      --bg2: #3b1c32;
+      --card: rgba(255, 255, 255, 0.08);
+      --accent: #ff7eb3;
+      --muted: #d1b6c6;
+      --text: #f3e8ee;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, var(--bg2), var(--bg1));
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scene {
+      width: 95%;
+      max-width: 960px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+      position: relative;
+      backdrop-filter: blur(10px);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 48px;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .music-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .music-control:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 24px;
+      font-size: 18px;
+      line-height: 1.7;
+      min-height: 300px;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .signature {
+      margin-top: 20px;
+      text-align: right;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn {
+      margin-top: 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    .btn:hover {
+      transform: scale(1.05);
+    }
+
+    #confetti {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <canvas id="confetti"></canvas>
+
+    <header>
+      <h1>Gửi người anh thương</h1>
+      <div id="musicBtn" class="music-control">🎵 Bật nhạc</div>
+    </header>
+
+    <div class="card" id="message">
+      Gửi em,
+
+Từ khi gặp em, mọi thứ trong anh trở nên nhẹ nhàng và ấm áp lạ thường. Anh muốn nắm tay em đi qua từng ngày, để mỗi buổi sáng đều bắt đầu bằng nụ cười của em.
+
+Liệu anh có thể là người khiến tim em rung lên mỗi khi nhìn thấy không?
+
+      <div class="signature">— Nam</div>
+    </div>
+
+    <button class="btn" id="effectBtn">💌 Hiệu ứng tình yêu</button>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="https://cdn.pixabay.com/audio/2023/03/27/audio_0c8a20d181.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const music = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const confettiCanvas = document.getElementById('confetti');
+    const effectBtn = document.getElementById('effectBtn');
+
+    let isPlaying = false;
+    musicBtn.addEventListener('click', () => {
+      if (!isPlaying) {
+        music.play();
+        musicBtn.textContent = '🔇 Tắt nhạc';
+      } else {
+        music.pause();
+        musicBtn.textContent = '🎵 Bật nhạc';
+      }
+      isPlaying = !isPlaying;
+    });
+
+    // Confetti effect
+    function runConfetti() {
+      const c = confettiCanvas;
+      const ctx = c.getContext('2d');
+      c.width = c.clientWidth;
+      c.height = c.clientHeight;
+      const pieces = [];
+      const colors = ['#ff7eb3', '#ffc0cb', '#ffb6c1', '#fff0f5', '#ffccd5'];
+      for (let i = 0; i < 100; i++) {
+        pieces.push({
+          x: Math.random() * c.width,
+          y: Math.random() * c.height - c.height,
+          w: 6 + Math.random() * 8,
+          h: 8 + Math.random() * 8,
+          vy: 2 + Math.random() * 5,
+          vx: -2 + Math.random() * 4,
+          r: Math.random() * 360,
+          color: colors[Math.floor(Math.random() * colors.length)],
+        });
+      }
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.r += 4;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.r * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+          if (p.y > c.height) {
+            p.y = -20;
+            p.x = Math.random() * c.width;
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    effectBtn.addEventListener('click', () => {
+      runConfetti();
+    });
+  </script>
+</body>
+</html>
